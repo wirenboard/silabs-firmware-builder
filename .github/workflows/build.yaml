@@ -40,6 +40,7 @@ jobs:
             dist/wb-EFR32MG21A020F1024IM32-B_zigbee_ncp_8.0.3.0_sw_flow_115200.gbl
             dist/SHA256SUMS
             dist/build-manifest.json
+            RELEASE-NOTES-WB.md
           if-no-files-found: error
 
   release:
@@ -52,12 +53,13 @@ jobs:
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           name: WB-EFR32MG21
-          path: dist
+          path: bundle
       - name: Verify and publish prerelease
         env:
           GH_TOKEN: ${{ github.token }}
-        working-directory: dist
+        working-directory: bundle/dist
         run: |
           sha256sum -c SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease --generate-notes \
+          gh release create "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" --verify-tag --prerelease \
+            --title 'EmberZNet 8.0.3.0 for WBE2R-R-ZIGBEE v.3' --notes-file ../RELEASE-NOTES-WB.md \
             wb-EFR32MG21A020F1024IM32-B_zigbee_ncp_8.0.3.0_sw_flow_115200.gbl SHA256SUMS build-manifest.json
