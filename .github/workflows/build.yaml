@@ -24,7 +24,13 @@ jobs:
           "$RUNNER_TEMP/wb-fw-venv/bin/python3" -m pip install 'ruamel.yaml==0.18.16'
           echo "$RUNNER_TEMP/wb-fw-venv/bin" >> "$GITHUB_PATH"
       - name: Build and verify WB profile
-        run: bash wb-fw/build.sh dist
+        env:
+          JAVA_HOME: /usr/lib/jvm/java-21-openjdk-amd64
+        run: |
+          test -x "$JAVA_HOME/bin/java"
+          export PATH="$JAVA_HOME/bin:$PATH"
+          java -version
+          bash wb-fw/build.sh dist
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
         # Artifacts of a public repository are not a private staging area.
         if: ${{ github.event_name == 'push' && startsWith(github.ref, 'refs/tags/wb-zigbee-v') && !contains(github.ref_name, '-test.') && vars.WB_PUBLIC_GBL_APPROVED == 'true' }}
